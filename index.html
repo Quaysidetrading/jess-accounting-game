@@ -1,0 +1,3254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Jess's Coffee Shop" />
+  <title>Jess's Coffee Shop</title>
+
+  <style>
+    /* ── CSS Variables ─────────────────────────────────────────────── */
+    :root {
+      --cream:       #FFF8F0;
+      --brown:       #3E2723;
+      --orange:      #E07A3A;
+      --green:       #6B9B6B;
+      --red:         #D94B4B;
+      --gold:        #D4A745;
+      --light-brown: #8D6E63;
+      --card-bg:     #FFFFFF;
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────────── */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ── Base ──────────────────────────────────────────────────────── */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   Helvetica, Arial, sans-serif;
+      background-color: var(--cream);
+      color: var(--brown);
+      min-height: 100dvh;
+    }
+
+    /* ── Screen management ─────────────────────────────────────────── */
+    .screen {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* ── Buttons ───────────────────────────────────────────────────── */
+    .btn {
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      max-width: 280px;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--orange);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: var(--brown);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn:disabled:active {
+      transform: none;
+    }
+
+    /* ── Steam animation ───────────────────────────────────────────── */
+    @keyframes steam {
+      0% {
+        transform: translateY(0) scaleX(1);
+        opacity: 0.8;
+      }
+      50% {
+        transform: translateY(-18px) scaleX(1.2);
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-36px) scaleX(0.8);
+        opacity: 0;
+      }
+    }
+
+    .steam {
+      display: inline-block;
+      font-style: normal;
+      animation: steam 1.8s ease-in-out infinite;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .steam:nth-child(2) {
+      animation-delay: 0.6s;
+    }
+
+    .steam:nth-child(3) {
+      animation-delay: 1.2s;
+    }
+
+    /* ── Subtle background texture ────────────────────────────────── */
+    body {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23FFF8F0'/%3E%3Ccircle cx='1' cy='1' r='0.6' fill='%23EDE0D4' opacity='0.4'/%3E%3C/svg%3E");
+    }
+
+    /* ── Home screen ───────────────────────────────────────────────── */
+    #home {
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 32px 24px;
+      gap: 0;
+    }
+
+    .home-steam-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      height: 48px;
+      align-items: flex-end;
+      margin-bottom: 4px;
+    }
+
+    @keyframes cupBounce {
+      0%   { transform: translateY(0); }
+      30%  { transform: translateY(-10px); }
+      50%  { transform: translateY(-4px); }
+      70%  { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+
+    .home-cup {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 20px;
+      animation: cupBounce 1s ease 0.3s both;
+    }
+
+    .home-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--brown);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .home-subtitle {
+      font-size: 14px;
+      color: var(--light-brown);
+      text-align: center;
+      margin-bottom: 32px;
+      font-weight: 400;
+    }
+
+    /* Bean jar progress bar */
+    .progress-wrapper {
+      width: 280px;
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 24px;
+      background-color: #EDE0D4;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      transition: width 0.5s ease;
+      min-width: 0%;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      color: var(--light-brown);
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+
+    /* Home buttons stack */
+    .home-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .home-highscore {
+      font-size: 14px;
+      color: var(--gold);
+      font-weight: 600;
+      text-align: center;
+      margin-top: 18px;
+      min-height: 20px;
+    }
+
+    /* ── Level Select Screen ──────────────────────────────────────── */
+    #levelSelect {
+      min-height: 100dvh;
+      flex-direction: column;
+    }
+
+    .ls-header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 16px 16px 12px;
+      background-color: var(--cream);
+      border-bottom: 1px solid #EDE0D4;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .ls-back-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--brown);
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .ls-back-btn:active {
+      opacity: 0.6;
+    }
+
+    .ls-title {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--brown);
+    }
+
+    .ls-header-spacer {
+      width: 36px;
+      flex-shrink: 0;
+    }
+
+    .ls-list {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .level-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(62,39,35,0.08);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-left: 4px solid transparent;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .level-card:active {
+      transform: scale(0.98);
+    }
+
+    .level-card.locked {
+      opacity: 0.4;
+      pointer-events: none;
+      cursor: default;
+      border-left-color: transparent;
+    }
+
+    .level-card.unlocked {
+      border-left-color: var(--orange);
+    }
+
+    .level-card.completed {
+      border-left-color: var(--green);
+    }
+
+    .level-card-left {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      background-color: #FFF0E4;
+      border-radius: 10px;
+    }
+
+    .level-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brown);
+      line-height: 1;
+    }
+
+    .level-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .level-coffee-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--brown);
+      margin-bottom: 5px;
+    }
+
+    .level-bloom-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--light-brown);
+      background-color: #F3E8E2;
+      border-radius: 20px;
+      padding: 2px 9px;
+      letter-spacing: 0.3px;
+    }
+
+    .level-card-right {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 40px;
+    }
+
+    .level-score {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .level-check {
+      font-size: 20px;
+      margin-right: 4px;
+    }
+
+    .level-lock {
+      font-size: 18px;
+      color: #BDBDBD;
+    }
+
+    /* ── Game Play Screen ─────────────────────────────────────────── */
+    #gamePlay {
+      min-height: 100dvh;
+      flex-direction: column;
+    }
+
+    .gp-header {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 14px 16px 12px;
+      background-color: var(--cream);
+      border-bottom: 1px solid #EDE0D4;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .gp-back {
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--brown);
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .gp-back:active {
+      opacity: 0.6;
+    }
+
+    .gp-level-name {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brown);
+    }
+
+    .gp-counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--light-brown);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .gp-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px 32px;
+      overflow-y: auto;
+    }
+
+    .gp-question {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(62,39,35,0.09);
+      padding: 20px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--brown);
+    }
+
+    .gp-step-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--light-brown);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .gp-options {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 4px;
+    }
+
+    .gp-option {
+      width: 100%;
+      background: var(--card-bg);
+      border: 2px solid #EDE0D4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 16px;
+      color: var(--brown);
+      cursor: pointer;
+      margin-bottom: 10px;
+      min-height: 52px;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .gp-option:active {
+      transform: scale(0.98);
+    }
+
+    .gp-option.selected {
+      border-color: var(--orange);
+      background-color: #FFF4EC;
+    }
+
+    .gp-option.correct {
+      border-color: var(--green);
+      background-color: #F0F8F0;
+    }
+
+    .gp-option.incorrect {
+      border-color: var(--red);
+      background-color: #FDF0F0;
+    }
+
+    .gp-option.disabled {
+      pointer-events: none;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(16px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .gp-feedback {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--brown);
+      animation: slideUp 0.25s ease;
+    }
+
+    .gp-feedback-correct {
+      background: #F0F8F0;
+      border-left: 4px solid var(--green);
+    }
+
+    .gp-feedback-incorrect {
+      background: #FDF0F0;
+      border-left: 4px solid var(--red);
+    }
+
+    .gp-next {
+      width: 100%;
+      max-width: none;
+      margin-top: 4px;
+    }
+
+    /* ── Results Screen ───────────────────────────────────────────── */
+    #results {
+      min-height: 100dvh;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+    }
+
+    .results-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(62,39,35,0.12);
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .results-icon {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .results-heading {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--brown);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .results-score {
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .results-score.pass {
+      color: var(--green);
+    }
+
+    .results-score.fail {
+      color: var(--orange);
+    }
+
+    .results-score-label {
+      font-size: 13px;
+      color: var(--light-brown);
+      margin-bottom: 20px;
+    }
+
+    .results-unlock-msg {
+      font-size: 14px;
+      color: var(--orange);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 24px;
+      min-height: 20px;
+    }
+
+    .results-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .results-buttons .btn {
+      max-width: none;
+    }
+
+    /* ── Sort Question UI ─────────────────────────────────────────── */
+    .sort-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sort-section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--light-brown);
+      letter-spacing: 0.2px;
+      margin-bottom: 4px;
+    }
+
+    .sort-buckets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .sort-buckets.buckets-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sort-bucket {
+      background: var(--card-bg);
+      border: 2px dashed #EDE0D4;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 80px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .sort-bucket.bucket-active {
+      border-color: var(--orange);
+      background-color: #FFF4EC;
+    }
+
+    .sort-bucket-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--light-brown);
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .sort-bucket-items {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sort-placed-item {
+      background-color: #FFF0E4;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--brown);
+      line-height: 1.3;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.2s ease;
+    }
+
+    .sort-placed-item:active {
+      opacity: 0.7;
+    }
+
+    .sort-placed-item.correct {
+      background-color: #D4EDDA;
+      color: #155724;
+    }
+
+    .sort-placed-item.incorrect {
+      background-color: #F8D7DA;
+      color: #721c24;
+    }
+
+    .sort-transactions {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sort-item {
+      background: var(--card-bg);
+      border: 2px solid #EDE0D4;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--brown);
+      margin-bottom: 8px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      line-height: 1.4;
+    }
+
+    .sort-item:active {
+      transform: scale(0.98);
+    }
+
+    .sort-item.selected {
+      border-color: var(--orange);
+      background-color: #FFF4EC;
+    }
+
+    .sort-item.placed {
+      display: none;
+    }
+
+    .sort-check-btn {
+      display: none;
+      width: 100%;
+      max-width: none;
+      background-color: var(--green);
+      color: #fff;
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+      margin-top: 4px;
+    }
+
+    .sort-check-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ── Evaluate Question UI ─────────────────────────────────────── */
+    .eval-card {
+      background: #FFFDF7;
+      border: 1px solid #D7CCC8;
+      border-radius: 12px;
+      padding: 20px;
+      transform: rotate(-0.5deg);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    .eval-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--light-brown);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #D7CCC8;
+      margin-bottom: 12px;
+    }
+
+    .eval-scenario {
+      padding: 12px 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--brown);
+    }
+
+    .eval-proposed {
+      background: #EDE0D4;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 17px;
+      text-align: center;
+      margin-top: 8px;
+      color: var(--brown);
+    }
+
+    .eval-prompt {
+      text-align: center;
+      font-weight: 600;
+      margin-top: 16px;
+      font-size: 15px;
+      color: var(--brown);
+    }
+
+    .eval-buttons {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .eval-btn {
+      flex: 1;
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .eval-btn:active {
+      transform: scale(0.97);
+    }
+
+    .eval-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .eval-btn-correct {
+      border: 2px solid var(--green);
+      color: var(--green);
+    }
+
+    .eval-btn-correct.chosen {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .eval-btn-incorrect {
+      border: 2px solid var(--red);
+      color: var(--red);
+    }
+
+    .eval-btn-incorrect.chosen {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .eval-why-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--light-brown);
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+
+    /* ── Fill-Document (Level 6) ──────────────────────────────────── */
+    .doc-template {
+      background: #FFFEF9;
+      border: 1px solid #C8B9A8;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+      font-family: 'Courier New', monospace;
+      max-width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .doc-title {
+      text-align: center;
+      font-weight: bold;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .doc-subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: var(--light-brown);
+      margin-bottom: 14px;
+    }
+
+    .doc-divider {
+      border: none;
+      border-top: 1px solid #C8B9A8;
+      margin: 10px 0;
+    }
+
+    .doc-row {
+      display: flex;
+      gap: 12px;
+      margin: 10px 0;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .doc-label {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      min-width: fit-content;
+    }
+
+    .doc-input {
+      flex-grow: 1;
+      border: none;
+      border-bottom: 2px dotted #C8B9A8;
+      background: transparent;
+      padding: 6px 4px;
+      font-size: 15px;
+      font-family: 'Courier New', monospace;
+      color: var(--brown);
+      min-width: 60px;
+      min-height: 36px;
+      outline: none;
+      transition: border-bottom-color 0.2s ease;
+    }
+
+    .doc-input:focus {
+      border-bottom-color: var(--orange);
+    }
+
+    .doc-input.correct {
+      border-bottom-color: var(--green);
+      color: var(--green);
+    }
+
+    .doc-input.incorrect {
+      border-bottom-color: var(--red);
+      color: var(--red);
+    }
+
+    .doc-input-short {
+      max-width: 80px;
+      flex-grow: 0;
+    }
+
+    .doc-input-medium {
+      max-width: 150px;
+      flex-grow: 0;
+    }
+
+    .doc-field-error {
+      font-size: 11px;
+      color: var(--red);
+      display: block;
+      margin-top: 2px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .doc-field-wrap {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      min-width: 60px;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 12px 0;
+    }
+
+    .doc-table th {
+      font-size: 12px;
+      text-align: left;
+      padding: 6px 4px;
+      border-bottom: 2px solid #C8B9A8;
+      font-family: 'Courier New', monospace;
+    }
+
+    .doc-table td {
+      padding: 4px;
+      vertical-align: top;
+    }
+
+    .doc-table td .doc-input {
+      width: 100%;
+      flex-grow: unset;
+    }
+
+    .doc-total-row {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .doc-submit-btn {
+      width: 100%;
+      max-width: none;
+      background-color: var(--orange);
+      color: #fff;
+      min-height: 52px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s ease, opacity 0.1s ease;
+      margin-bottom: 12px;
+    }
+
+    .doc-submit-btn:active {
+      transform: scale(0.97);
+    }
+
+    .doc-submit-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .doc-submit-btn:disabled:active {
+      transform: none;
+    }
+
+    .doc-field-count {
+      text-align: center;
+      font-size: 14px;
+      color: var(--light-brown);
+      margin-bottom: 10px;
+    }
+
+    /* ── Rush Hour Screen ─────────────────────────────────────────── */
+    #rushHour {
+      min-height: 100dvh;
+      flex-direction: column;
+    }
+
+    .rh-quit {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--light-brown);
+      cursor: pointer;
+      padding: 8px;
+      z-index: 10;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .rh-header {
+      position: relative;
+      padding: 12px 16px 10px;
+      background-color: var(--cream);
+      border-bottom: 1px solid #EDE0D4;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .rh-timer-bar {
+      width: 100%;
+      height: 8px;
+      background-color: #EDE0D4;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .rh-timer-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--orange), var(--gold));
+      width: 100%;
+      transition: width 1s linear;
+    }
+
+    .rh-timer-fill.rh-danger {
+      background: var(--red);
+      animation: rhPulse 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes rhPulse {
+      from { opacity: 1; }
+      to   { opacity: 0.6; }
+    }
+
+    .rh-stats {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rh-score {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--brown);
+      line-height: 1;
+    }
+
+    .rh-score-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--light-brown);
+      letter-spacing: 0.3px;
+    }
+
+    .rh-streak {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--orange);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .rh-streak.rh-streak-hot {
+      animation: streakPop 0.4s ease-in-out;
+    }
+
+    @keyframes streakPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.4); }
+      100% { transform: scale(1); }
+    }
+
+    .rh-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px 32px;
+      overflow-y: auto;
+    }
+
+    /* ── Rush Hour Countdown Overlay ─────────────────────────────── */
+    .rh-countdown-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 39, 35, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .rh-countdown-number {
+      font-size: 120px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1;
+      animation: countdownAnim 0.75s ease-out forwards;
+    }
+
+    .rh-countdown-number.go {
+      color: var(--orange);
+    }
+
+    @keyframes countdownAnim {
+      0%   { transform: scale(0.4); opacity: 0; }
+      60%  { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    @keyframes countdownFade {
+      0%   { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ── Rush Hour End Overlay ───────────────────────────────────── */
+    .rh-end-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 39, 35, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 24px;
+    }
+
+    .rh-end-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 4px 32px rgba(62,39,35,0.18);
+      padding: 36px 28px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .rh-end-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--brown);
+      margin-bottom: 6px;
+    }
+
+    .rh-end-score-num {
+      font-size: 72px;
+      font-weight: 900;
+      color: var(--orange);
+      line-height: 1;
+      margin: 8px 0 2px;
+    }
+
+    .rh-end-score-label {
+      font-size: 13px;
+      color: var(--light-brown);
+      margin-bottom: 20px;
+    }
+
+    .rh-end-stats {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .rh-end-stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      color: var(--brown);
+      padding: 6px 0;
+      border-bottom: 1px solid #EDE0D4;
+    }
+
+    .rh-end-stat-val {
+      font-weight: 700;
+    }
+
+    .rh-new-high {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 20px;
+      animation: bounceIn 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes bounceIn {
+      0%   { transform: scale(0.5); opacity: 0; }
+      70%  { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .rh-end-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .rh-end-buttons .btn {
+      max-width: none;
+    }
+
+    /* ── Reset Progress link ──────────────────────────────────────── */
+    .reset-progress-link {
+      font-size: 12px;
+      color: var(--light-brown);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-top: 24px;
+      padding: 4px 0;
+      -webkit-tap-highlight-color: transparent;
+      opacity: 0.7;
+    }
+
+    .reset-progress-link:active {
+      opacity: 0.4;
+    }
+
+    /* ── "Say It Out Loud" prompt ─────────────────────────────────── */
+    @keyframes fadeInPrompt {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .say-aloud-prompt {
+      font-size: 13px;
+      color: var(--light-brown);
+      text-align: center;
+      margin: -10px 0 14px;
+      animation: fadeInPrompt 0.5s ease both;
+      opacity: 0.5;
+      font-style: italic;
+    }
+
+    .say-aloud-prompt.say-aloud-fresh {
+      opacity: 1;
+      animation: fadeInPrompt 0.5s ease both;
+      transition: opacity 2s ease 1s;
+    }
+
+    /* ── Level-up celebration ─────────────────────────────────────── */
+    @keyframes beanFly {
+      0%   { transform: translate(0, 0) scale(1);   opacity: 1; }
+      100% { transform: var(--tx) scale(0.4);        opacity: 0; }
+    }
+
+    @keyframes celebrationRing {
+      0%   { transform: scale(0);   opacity: 0.6; }
+      100% { transform: scale(3.5); opacity: 0;   }
+    }
+
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .celebration-ring {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      animation: celebrationRing 1s ease-out both;
+    }
+
+    .celebration-ring:nth-child(2) { animation-delay: 0.15s; border-color: var(--orange); }
+    .celebration-ring:nth-child(3) { animation-delay: 0.30s; border-color: var(--green); }
+
+    .celebration-bean {
+      position: absolute;
+      font-size: 24px;
+      animation: beanFly 1.2s ease-out both;
+    }
+
+    /* ── Level-Unlocked banner ────────────────────────────────────── */
+    @keyframes bannerDrop {
+      from { transform: translateY(-20px); opacity: 0; }
+      to   { transform: translateY(0);     opacity: 1; }
+    }
+
+    .level-unlocked-banner {
+      display: inline-block;
+      background: var(--gold);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 10px;
+      animation: bannerDrop 0.4s ease 0.5s both;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Results bean row ─────────────────────────────────────────── */
+    .results-beans {
+      font-size: 24px;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      min-height: 32px;
+    }
+
+    .results-level-name {
+      font-size: 13px;
+      color: var(--light-brown);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .results-encourage {
+      font-size: 14px;
+      color: var(--light-brown);
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .results-total-beans {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ── Home Screen ──────────────────────────────────────────────── -->
+  <div id="home" class="screen active">
+
+    <div class="home-steam-row">
+      <span class="steam">~</span>
+      <span class="steam">~</span>
+      <span class="steam">~</span>
+    </div>
+
+    <div class="home-cup">☕</div>
+
+    <h1 class="home-title">Jess's Coffee Shop</h1>
+    <p class="home-subtitle">Somerset West &bull; Source Documents</p>
+
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <p class="progress-label" id="progressLabel">0/6 levels complete</p>
+    </div>
+
+    <div class="home-buttons">
+      <button class="btn btn-primary" onclick="startStoryMode()">Story Mode</button>
+      <button class="btn btn-secondary" id="rushHourBtn" onclick="startRushHour()" disabled>Rush Hour</button>
+    </div>
+
+    <div class="home-highscore" id="highScoreDisplay"></div>
+
+    <button class="reset-progress-link" onclick="resetProgress()">Reset Progress</button>
+
+  </div>
+
+  <!-- ── Level Select Screen ──────────────────────────────────────── -->
+  <div id="levelSelect" class="screen">
+    <div class="ls-header">
+      <button class="ls-back-btn" onclick="showScreen('home')">&#8592;</button>
+      <span class="ls-title">Story Mode</span>
+      <span class="ls-header-spacer"></span>
+    </div>
+    <div class="ls-list" id="levelCardList">
+      <!-- Populated by renderLevelSelect() -->
+    </div>
+  </div>
+
+  <!-- ── Game Play Screen ───────────────────────────────────────────── -->
+  <div id="gamePlay" class="screen">
+    <div class="gp-header">
+      <button class="gp-back" onclick="exitLevel()">&#8592;</button>
+      <div class="gp-level-name" id="gpLevelName"></div>
+      <div class="gp-counter" id="gpCounter"></div>
+    </div>
+    <div class="gp-content" id="gpContent"></div>
+  </div>
+
+  <!-- ── Results Screen ────────────────────────────────────────────── -->
+  <div id="results" class="screen">
+    <div class="results-card" id="resultsCard"></div>
+  </div>
+
+  <!-- ── Rush Hour Screen ──────────────────────────────────────────── -->
+  <div id="rushHour" class="screen">
+    <div class="rh-header">
+      <button class="rh-quit" onclick="quitRushHour()" title="Quit">&#10005;</button>
+      <div class="rh-timer-bar">
+        <div class="rh-timer-fill" id="rhTimerFill"></div>
+      </div>
+      <div class="rh-stats">
+        <div>
+          <div class="rh-score" id="rhScore">0</div>
+          <div class="rh-score-label">points</div>
+        </div>
+        <div class="rh-streak" id="rhStreak"></div>
+      </div>
+    </div>
+    <div class="rh-content" id="rhContent"></div>
+  </div>
+
+  <script>
+    /* ── Constants ─────────────────────────────────────────────────── */
+    const STORAGE_KEY = 'jesssCoffeeShop';
+    const TOTAL_LEVELS = 6;
+
+    const DEFAULT_STATE = {
+      levelsUnlocked: 1,
+      levelScores:    {},
+      rushHourHighScore: 0,
+      totalBeans:     0
+    };
+
+    /* ── State management ──────────────────────────────────────────── */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const saved = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...saved };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // localStorage not available — silently continue
+      }
+    }
+
+    /* ── Home screen updater ───────────────────────────────────────── */
+    function updateHomeScreen() {
+      const state = loadState();
+
+      // Count how many levels have been completed (have a score > 0)
+      const completed = Object.keys(state.levelScores).filter(
+        k => state.levelScores[k] > 0
+      ).length;
+
+      // Progress bar
+      const pct = Math.min((completed / TOTAL_LEVELS) * 100, 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent =
+        completed + '/' + TOTAL_LEVELS + ' levels complete';
+
+      // Rush Hour unlock
+      const rushBtn = document.getElementById('rushHourBtn');
+      rushBtn.disabled = completed < TOTAL_LEVELS;
+
+      // High score
+      const hsEl = document.getElementById('highScoreDisplay');
+      if (state.rushHourHighScore > 0) {
+        hsEl.textContent = '⭐ Rush Hour best: ' + state.rushHourHighScore;
+      } else {
+        hsEl.textContent = '';
+      }
+    }
+
+    /* ── Screen navigation ─────────────────────────────────────────── */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+    }
+
+    /* ── Level metadata ────────────────────────────────────────────── */
+    const LEVEL_META = [
+      { num: 1, coffee: 'Espresso',     bloom: 'Remember' },
+      { num: 2, coffee: 'Americano',    bloom: 'Understand' },
+      { num: 3, coffee: 'Cappuccino',   bloom: 'Apply' },
+      { num: 4, coffee: 'Mocha',        bloom: 'Analyse' },
+      { num: 5, coffee: 'Affogato',     bloom: 'Evaluate' },
+      { num: 6, coffee: 'Barista Exam', bloom: 'Create' }
+    ];
+
+    /* ── Question bank ─────────────────────────────────────────────── */
+    const QUESTIONS = [
+
+      /* ── Level 1 — Espresso (Remember) ──────────────────────────── */
+      {
+        level: 1, type: 'choice',
+        question: "A customer buys a flat white and pays with her debit card. Which source document do you use?",
+        options: ['Cash Register Roll', 'Bank Statement', 'Duplicate Receipt', 'Original Invoice'],
+        correct: 0,
+        explanation: "Debit card payments go directly into the bank account, so they are treated as cash sales — recorded on the Cash Register Roll."
+      },
+      {
+        level: 1, type: 'choice',
+        question: "Bean There Coffee Roasters delivers coffee beans. You'll pay them next month. Which source document did they give you?",
+        options: ['Duplicate Receipt', 'Cash Register Roll', 'Original Invoice', 'Bank Statement'],
+        correct: 2,
+        explanation: "When the business buys goods on credit, the supplier issues an Original Invoice."
+      },
+      {
+        level: 1, type: 'choice',
+        question: "You pay this month's rent to Fairhaven Property Trust via EFT. Where will this transaction appear?",
+        options: ['Petty Cash Voucher', 'Original Invoice', 'Cash Register Roll', 'Bank Statement'],
+        correct: 3,
+        explanation: "EFT payments appear on the Bank Statement, which is the source document."
+      },
+      {
+        level: 1, type: 'choice',
+        question: "You buy milk from Pick n Pay with R50 from the petty cash tin. Which document do you fill in?",
+        options: ['Bank Statement', 'Petty Cash Voucher', 'Cash Register Roll', 'Duplicate Receipt'],
+        correct: 1,
+        explanation: "Small cash payments from the petty cash tin must be recorded on a Petty Cash Voucher."
+      },
+      {
+        level: 1, type: 'choice',
+        question: "Thandi, who has an account with you, comes in and pays R300 she owes. She pays cash at the counter. What document do you issue?",
+        options: ['Cash Register Roll', 'Original Invoice', 'Bank Statement', 'Duplicate Receipt'],
+        correct: 3,
+        explanation: "When a debtor pays at the shop, you issue a receipt. The business keeps the Duplicate Receipt as proof."
+      },
+
+      /* ── Level 2 — Americano (Understand) ───────────────────────── */
+      {
+        level: 2, type: 'two-step',
+        question: "Pieter pays for 3 cappuccinos with his credit card.",
+        options: ['Bank Statement', 'Cash Register Roll', 'Duplicate Invoice', 'Duplicate Receipt'],
+        correct: 1,
+        whyOptions: [
+          "Because credit card payments are recorded as credit sales",
+          "Because card payments go directly into the bank account, so it is treated as a cash sale",
+          "Because the business keeps a duplicate of the card slip",
+          "Because credit card payments appear on the bank statement"
+        ],
+        whyCorrect: 1,
+        explanation: "Credit card payments at the point of sale go directly into the business bank account — treated as a cash sale, recorded on the Cash Register Roll."
+      },
+      {
+        level: 2, type: 'two-step',
+        question: "OUTsurance deducts R890 for your shop insurance.",
+        options: ['Petty Cash Voucher', 'Cash Register Roll', 'Original Invoice', 'Bank Statement'],
+        correct: 3,
+        whyOptions: [
+          "Because insurance is a credit purchase",
+          "Because debit orders are automatically deducted and only appear on the bank statement",
+          "Because insurance payments need a voucher",
+          "Because the insurer sends an invoice"
+        ],
+        whyCorrect: 1,
+        explanation: "Debit orders are automatically deducted from the bank account — the Bank Statement is the only proof of this transaction."
+      },
+      {
+        level: 2, type: 'two-step',
+        question: "You sell a catering order to Mrs. Van der Merwe on account — she'll pay next month.",
+        options: ['Cash Register Roll', 'Original Invoice', 'Duplicate Invoice', 'Bank Statement'],
+        correct: 2,
+        whyOptions: [
+          "Because catering is always invoiced",
+          "Because the customer gets the original invoice and the business keeps the duplicate as its source document",
+          "Because the business sends a bank statement to the customer",
+          "Because credit sales use a cash register roll"
+        ],
+        whyCorrect: 1,
+        explanation: "When selling on credit, the customer receives the original invoice. The business keeps the Duplicate Invoice as proof."
+      },
+      {
+        level: 2, type: 'two-step',
+        question: "Sipho deposits R1 200 into your bank account via EFT for what he owes.",
+        options: ['Duplicate Receipt', 'Cash Register Roll', 'Bank Statement', 'Original Invoice'],
+        correct: 2,
+        whyOptions: [
+          "Because EFT payments are recorded on a receipt",
+          "Because Sipho paid at the shop",
+          "Because the business only knows the money was received when it appears on the bank statement",
+          "Because EFT is a credit transaction"
+        ],
+        whyCorrect: 2,
+        explanation: "EFT deposits are only known when they appear on the Bank Statement — that's the source document."
+      },
+      {
+        level: 2, type: 'two-step',
+        question: "You buy napkins and sugar from PNA with R45 from petty cash.",
+        options: ['Original Invoice', 'Bank Statement', 'Petty Cash Voucher', 'Duplicate Receipt'],
+        correct: 2,
+        whyOptions: [
+          "Because PNA is a supplier and sends invoices",
+          "Because all purchases are recorded on the bank statement",
+          "Because each petty cash payment must be authorised and recorded on a numbered voucher with the slip attached",
+          "Because small items don't need source documents"
+        ],
+        whyCorrect: 2,
+        explanation: "Petty cash payments must be authorised and recorded on a numbered Petty Cash Voucher with the receipt attached."
+      },
+
+      /* ── Level 3 — Cappuccino (Apply) ────────────────────────────── */
+      {
+        level: 3, type: 'choice',
+        question: "It's Monday morning. Fatima from Strand orders a large latte and a blueberry muffin — R72 total. She taps her debit card on the machine. Which source document records this sale?",
+        options: ['Bank Statement', 'Duplicate Receipt', 'Cash Register Roll', 'Original Invoice'],
+        correct: 2,
+        explanation: "Even though Fatima used a debit card, the money goes straight into the bank account. It's a cash sale — Cash Register Roll."
+      },
+      {
+        level: 3, type: 'choice',
+        question: "Cape Dairy delivers 20 litres of full cream milk and 10 litres of oat milk. The driver hands you a document and says 'Pay us by the 25th.' Which document did the driver hand you?",
+        options: ['Duplicate Invoice', 'Petty Cash Voucher', 'Bank Statement', 'Original Invoice'],
+        correct: 3,
+        explanation: "The supplier (Cape Dairy) issues an Original Invoice when selling on credit to your business."
+      },
+      {
+        level: 3, type: 'choice',
+        question: "You check your banking app and notice that City of Cape Town has taken R2 100 for water and electricity — it went off automatically last night. Which source document proves this payment?",
+        options: ['Bank Statement', 'Petty Cash Voucher', 'Original Invoice', 'Cash Register Roll'],
+        correct: 0,
+        explanation: "Automatic debit order payments appear on the Bank Statement — that's the source document."
+      },
+      {
+        level: 3, type: 'choice',
+        question: "Lerato from the kitchen needs R35 for dishwashing liquid from Pick n Pay. She fills in a numbered form, gets you to sign it, and takes the cash from the tin. What did she fill in?",
+        options: ['Duplicate Receipt', 'Bank Statement', 'Cash Register Roll', 'Petty Cash Voucher'],
+        correct: 3,
+        explanation: "Small cash payments from the petty cash tin are recorded on a numbered Petty Cash Voucher, signed by the authoriser."
+      },
+      {
+        level: 3, type: 'choice',
+        question: "James has been buying coffee on account for his office every week. Today he walks in and hands you R2 400 in cash to settle his account. You write out a receipt and keep a copy. What is YOUR copy called?",
+        options: ['Original Invoice', 'Cash Register Roll', 'Bank Statement', 'Duplicate Receipt'],
+        correct: 3,
+        explanation: "When a debtor pays at the shop, you give them the original receipt and keep the Duplicate Receipt as proof."
+      },
+
+      /* ── Level 4 — Mocha (Analyse) ───────────────────────────────── */
+      {
+        level: 4, type: 'sort',
+        question: "Sort these transactions into the correct source document:",
+        items: [
+          { text: "Customer pays cash for a large cappuccino",       correct: "Cash Register Roll" },
+          { text: "You pay rent to Fairhaven Property Trust via EFT", correct: "Bank Statement" },
+          { text: "You buy paper cups on credit from a supplier",    correct: "Original Invoice" },
+          { text: "R25 from petty cash for dishcloths",             correct: "Petty Cash Voucher" },
+          { text: "You sell a catering package to Strand Bistro on account", correct: "Duplicate Invoice" }
+        ],
+        buckets: ["Cash Register Roll", "Bank Statement", "Original Invoice", "Petty Cash Voucher", "Duplicate Invoice"]
+      },
+      {
+        level: 4, type: 'compare',
+        question: "What is the difference between a Cash Register Roll and a Duplicate Receipt?",
+        options: [
+          "A CRR is for credit sales; a Duplicate Receipt is for cash sales",
+          "A CRR records normal cash/card sales; a Duplicate Receipt is issued when a debtor pays what they owe at the shop",
+          "They are the same thing — both record cash received",
+          "A CRR is kept by the customer; a Duplicate Receipt is kept by the business"
+        ],
+        correct: 1,
+        explanation: "The Cash Register Roll records everyday cash/card sales. A Duplicate Receipt is specifically issued when a debtor (someone who owes) pays their outstanding amount at the shop."
+      },
+      {
+        level: 4, type: 'sort',
+        question: "Sort these transactions into the correct source document:",
+        items: [
+          { text: "OUTsurance debit order for insurance",         correct: "Bank Statement" },
+          { text: "Customer pays for a muffin with a credit card", correct: "Cash Register Roll" },
+          { text: "Sipho pays what he owes via EFT",             correct: "Bank Statement" },
+          { text: "You order new coffee machines on 30-day credit", correct: "Original Invoice" }
+        ],
+        buckets: ["Cash Register Roll", "Bank Statement", "Original Invoice"]
+      },
+      {
+        level: 4, type: 'compare',
+        question: "What is the difference between an Original Invoice and a Duplicate Invoice?",
+        options: [
+          "An Original Invoice is for large purchases; a Duplicate Invoice is for small ones",
+          "An Original Invoice is received from a supplier when YOU buy on credit; a Duplicate Invoice is YOUR copy when you sell to someone on credit",
+          "An Original Invoice is the first copy; a Duplicate Invoice is a photocopy",
+          "There is no difference — they are both called invoices"
+        ],
+        correct: 1,
+        explanation: "Original Invoice = received from supplier (credit purchase). Duplicate Invoice = your copy when you sell on credit (customer gets the original)."
+      },
+      {
+        level: 4, type: 'sort',
+        question: "Sort these transactions into the correct source document:",
+        items: [
+          { text: "R40 from petty cash for milk",                             correct: "Petty Cash Voucher" },
+          { text: "Mrs. Van der Merwe settles her R1 500 account at the shop with cash", correct: "Duplicate Receipt" },
+          { text: "Netflix debit order for R199",                            correct: "Bank Statement" },
+          { text: "You sell coffee beans to a restaurant on 30-day account", correct: "Duplicate Invoice" }
+        ],
+        buckets: ["Petty Cash Voucher", "Duplicate Receipt", "Bank Statement", "Duplicate Invoice"]
+      },
+
+      /* ── Level 5 — Affogato (Evaluate) ──────────────────────────── */
+      {
+        level: 5, type: 'evaluate',
+        scenario: "A customer pays for a latte with her debit card.",
+        proposedDocument: "Bank Statement",
+        isCorrect: false,
+        options: [
+          "Debit card payments are treated as cash — the source document should be the Cash Register Roll",
+          "The Bank Statement is correct because debit cards are linked to bank accounts",
+          "Debit card sales should use a Duplicate Receipt",
+          "The transaction doesn't need a source document"
+        ],
+        correctOption: 0,
+        explanation: "Debit card payments go directly into the business bank account and are treated as cash transactions — the correct source document is the Cash Register Roll."
+      },
+      {
+        level: 5, type: 'evaluate',
+        scenario: "A customer who owes you money pays via EFT.",
+        proposedDocument: "Duplicate Receipt",
+        isCorrect: false,
+        options: [
+          "EFT payments appear on the Bank Statement, not a receipt",
+          "Duplicate Receipts are correct for all debtor payments",
+          "A Duplicate Invoice should be used instead",
+          "The original receipt is the correct document"
+        ],
+        correctOption: 0,
+        explanation: "When a debtor pays via EFT, the business only knows from the Bank Statement — no receipt is issued because they didn't pay at the shop."
+      },
+      {
+        level: 5, type: 'evaluate',
+        scenario: "You bought new shelving using the business credit card.",
+        proposedDocument: "Bank Statement",
+        isCorrect: true,
+        options: [
+          "Business credit card transactions appear on the bank statement",
+          "Credit card purchases need an Original Invoice",
+          "The supplier should issue a Duplicate Invoice",
+          "This should be a Petty Cash Voucher"
+        ],
+        correctOption: 0,
+        explanation: "Business credit card purchases appear on the Bank Statement — that is the correct source document."
+      },
+      {
+        level: 5, type: 'evaluate',
+        scenario: "Cape Dairy delivered milk on credit.",
+        proposedDocument: "Duplicate Invoice",
+        isCorrect: false,
+        options: [
+          "When YOU buy on credit, the source document is the Original Invoice from the supplier, not your duplicate",
+          "Duplicate Invoices are used for all credit transactions",
+          "Milk purchases always use a Petty Cash Voucher",
+          "The Bank Statement should be used for credit purchases"
+        ],
+        correctOption: 0,
+        explanation: "When the business buys on credit, the supplier gives you an Original Invoice. A Duplicate Invoice is only used when YOU sell on credit."
+      },
+      {
+        level: 5, type: 'evaluate',
+        scenario: "Lerato took R60 from petty cash for cleaning supplies and filled in a Petty Cash Voucher.",
+        proposedDocument: "Petty Cash Voucher",
+        isCorrect: true,
+        options: [
+          "Petty cash payments must always be recorded on a numbered voucher",
+          "Cleaning supplies should be bought on credit instead",
+          "The Bank Statement should record this",
+          "Only amounts over R100 need a Petty Cash Voucher"
+        ],
+        correctOption: 0,
+        explanation: "Correct! Every petty cash payment, no matter how small, must be authorised and recorded on a Petty Cash Voucher."
+      },
+
+      /* ── Level 6 — Barista Exam (Create) ────────────────────────── */
+      {
+        level: 6, type: 'fill-document', documentType: 'receipt',
+        scenario: "Sipho pays R950 cash for a month of daily coffees on 15 March 2026. Receipt number 045.",
+        fields: {
+          date:           '15/03/2026',
+          receipt_no:     '045',
+          received_from:  'Sipho',
+          amount_figures: '950',
+          amount_words:   'Nine hundred and fifty rand',
+          for_what:       'Daily coffees for one month'
+        },
+        businessName: "Jess's Coffee Shop"
+      },
+      {
+        level: 6, type: 'fill-document', documentType: 'invoice',
+        scenario: "You sell a catering package to Pieter's Plumbing on account: 50 filter coffees at R18 each and 25 muffins at R22 each. Invoice 012, dated 20 March 2026.",
+        fields: {
+          invoice_no: '012',
+          date:       '20/03/2026',
+          to:         "Pieter's Plumbing",
+          items: [
+            { qty: '50', description: 'Filter coffees', unit_price: '18', amount: '900' },
+            { qty: '25', description: 'Muffins',        unit_price: '22', amount: '550' }
+          ],
+          total: '1450'
+        }
+      },
+      {
+        level: 6, type: 'fill-document', documentType: 'petty_cash',
+        scenario: "Lerato needs R75 to buy sugar and coffee filters from Pick n Pay. Voucher no. 14. Authorised by Jess. Date: 22 March 2026.",
+        fields: {
+          voucher_no:     '14',
+          date:           '22/03/2026',
+          amount_words:   'Seventy-five rand',
+          reason:         'Sugar and coffee filters',
+          amount_figures: '75',
+          received_by:    'Lerato',
+          authorised_by:  'Jess'
+        }
+      },
+      {
+        level: 6, type: 'fill-document', documentType: 'receipt',
+        scenario: "Mrs. Van der Merwe pays the R2 400 she owes using her credit card on 10 March 2026. Receipt number 039.",
+        fields: {
+          date:           '10/03/2026',
+          receipt_no:     '039',
+          received_from:  'Mrs. Van der Merwe',
+          amount_figures: '2400',
+          amount_words:   'Two thousand four hundred rand',
+          for_what:       'Settlement of account'
+        }
+      },
+      {
+        level: 6, type: 'fill-document', documentType: 'invoice',
+        scenario: "You sell to Strand Bistro on account: 10kg coffee beans at R185 per kg. Invoice 015, dated 28 March 2026.",
+        fields: {
+          invoice_no: '015',
+          date:       '28/03/2026',
+          to:         'Strand Bistro',
+          items: [
+            { qty: '10', description: 'Coffee beans (per kg)', unit_price: '185', amount: '1850' }
+          ],
+          total: '1850'
+        }
+      }
+
+    ]; // end QUESTIONS
+
+    /* ── Level Select renderer ─────────────────────────────────────── */
+    function renderLevelSelect() {
+      const state = loadState();
+      const container = document.getElementById('levelCardList');
+      let html = '';
+
+      LEVEL_META.forEach(function(meta) {
+        const num = meta.num;
+        const score = state.levelScores[num];
+        const hasScore = (score !== undefined && score !== null);
+        const isLocked = num > state.levelsUnlocked;
+        const statusClass = isLocked ? 'locked' : (hasScore ? 'completed' : 'unlocked');
+        const clickAttr = isLocked ? '' : 'onclick="startLevel(' + num + ')"';
+
+        let rightHtml = '';
+        if (isLocked) {
+          rightHtml = '<span class="level-lock">&#128274;</span>';
+        } else if (hasScore) {
+          rightHtml = '<span class="level-check">&#10003;</span><span class="level-score">' + score + '/5</span>';
+        }
+
+        html += '<div class="level-card ' + statusClass + '" ' + clickAttr + '>'
+          + '<div class="level-card-left"><span class="level-num">' + num + '</span></div>'
+          + '<div class="level-card-body">'
+          + '<div class="level-coffee-name">' + meta.coffee + '</div>'
+          + '<span class="level-bloom-badge">' + meta.bloom + '</span>'
+          + '</div>'
+          + '<div class="level-card-right">' + rightHtml + '</div>'
+          + '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    /* ── Game engine state ─────────────────────────────────────────── */
+    let currentLevel = 0;
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+    let twoStepPhase = 0;       // 0 = Step 1, 1 = Step 2
+    let firstStepCorrect = false;
+    let evalJudgementCorrect = false;
+
+    /* ── Entry points ──────────────────────────────────────────────── */
+    function startStoryMode() {
+      renderLevelSelect();
+      showScreen('levelSelect');
+    }
+
+    /* ── Rush Hour state ──────────────────────────────────────────── */
+    var rhTimer         = null;
+    var rhTimeLeft      = 60;
+    var rhScore         = 0;
+    var rhStreak        = 0;
+    var rhBestStreak    = 0;
+    var rhQuestionsAnswered = 0;
+    var rhCurrentQuestion   = null;
+    var rhPool          = [];
+    var rhUsedIndices   = [];
+
+    /* ── Build Rush Hour question pool ────────────────────────────── */
+    function buildRhPool() {
+      var pool = [];
+      QUESTIONS.forEach(function(q, origIdx) {
+        if (q.level < 1 || q.level > 5) return;
+        if (q.type === 'sort') return; // too slow for timed mode
+        if (q.type === 'fill-document') return; // level 6 only anyway
+        // Wrap the question with its original index for tracking
+        pool.push({ q: q, origIdx: origIdx });
+      });
+      return pool;
+    }
+
+    /* ── Fisher-Yates shuffle ──────────────────────────────────────── */
+    function shuffleArray(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    /* ── Pick a question weighted by streak ────────────────────────── */
+    function pickRhQuestion() {
+      // Determine preferred levels based on streak
+      var preferLevels;
+      if (rhStreak <= 3) {
+        preferLevels = [1, 2];
+      } else if (rhStreak <= 6) {
+        preferLevels = [2, 3];
+      } else if (rhStreak <= 9) {
+        preferLevels = [3, 4];
+      } else {
+        preferLevels = [4, 5];
+      }
+
+      // Filter pool to unused questions in preferred levels
+      var preferred = rhPool.filter(function(item, idx) {
+        return rhUsedIndices.indexOf(idx) === -1 && preferLevels.indexOf(item.q.level) !== -1;
+      });
+
+      // If none in preferred, try any unused
+      if (preferred.length === 0) {
+        preferred = rhPool.filter(function(item, idx) {
+          return rhUsedIndices.indexOf(idx) === -1;
+        });
+      }
+
+      // If pool exhausted, reset used list and pick from full pool
+      if (preferred.length === 0) {
+        rhUsedIndices = [];
+        preferred = rhPool.slice();
+      }
+
+      // Pick random from preferred
+      var pick = preferred[Math.floor(Math.random() * preferred.length)];
+      // Track the pool index of the picked item
+      var poolIdx = rhPool.indexOf(pick);
+      if (poolIdx !== -1) rhUsedIndices.push(poolIdx);
+
+      return pick.q;
+    }
+
+    /* ── Render Rush Hour question ─────────────────────────────────── */
+    function renderRhQuestion() {
+      var q = rhCurrentQuestion;
+      var content = document.getElementById('rhContent');
+      var html = '';
+
+      if (q.type === 'choice' || q.type === 'compare') {
+        html += '<div class="gp-question">' + escHtml(q.question) + '</div>';
+        html += '<div class="gp-options">';
+        q.options.forEach(function(opt, i) {
+          html += '<button class="gp-option" id="rhOpt_' + i + '" onclick="selectRhAnswer(' + i + ')">'
+            + escHtml(opt) + '</button>';
+        });
+        html += '</div>';
+
+      } else if (q.type === 'two-step') {
+        // Just show Step 1 — pick the document
+        html += '<div class="gp-question">' + escHtml(q.question) + '</div>';
+        html += '<div class="gp-step-label">Pick the source document</div>';
+        html += '<div class="gp-options">';
+        q.options.forEach(function(opt, i) {
+          html += '<button class="gp-option" id="rhOpt_' + i + '" onclick="selectRhAnswer(' + i + ')">'
+            + escHtml(opt) + '</button>';
+        });
+        html += '</div>';
+
+      } else if (q.type === 'evaluate') {
+        // Simplified: Is this filing correct? Yes / No
+        html += '<div class="gp-question">'
+          + '<div class="gp-step-label">Is this filing correct?</div>'
+          + escHtml(q.scenario)
+          + '</div>';
+        html += '<div class="eval-proposed" style="margin-bottom:16px">' + escHtml(q.proposedDocument) + '</div>';
+        html += '<div class="gp-options">';
+        html += '<button class="gp-option" id="rhOpt_0" onclick="selectRhAnswer(0)">Yes, this is correct ✓</button>';
+        html += '<button class="gp-option" id="rhOpt_1" onclick="selectRhAnswer(1)">No, this is incorrect ✗</button>';
+        html += '</div>';
+      }
+
+      content.innerHTML = html;
+    }
+
+    /* ── Handle Rush Hour answer ───────────────────────────────────── */
+    function selectRhAnswer(index) {
+      var q = rhCurrentQuestion;
+      var isCorrect = false;
+
+      if (q.type === 'choice' || q.type === 'compare') {
+        isCorrect = (index === q.correct);
+      } else if (q.type === 'two-step') {
+        isCorrect = (index === q.correct);
+      } else if (q.type === 'evaluate') {
+        // index 0 = "Yes, correct", index 1 = "No, incorrect"
+        var playerSaysCorrect = (index === 0);
+        isCorrect = (playerSaysCorrect === q.isCorrect);
+      }
+
+      // Disable all options immediately
+      var opts = document.querySelectorAll('.gp-option');
+      opts.forEach(function(btn) { btn.classList.add('disabled'); });
+
+      // Flash feedback
+      var delay;
+      if (isCorrect) {
+        rhStreak++;
+        if (rhStreak > rhBestStreak) rhBestStreak = rhStreak;
+        rhScore += 10 * Math.max(rhStreak, 1);
+        var chosenBtn = document.getElementById('rhOpt_' + index);
+        if (chosenBtn) chosenBtn.classList.add('correct');
+        delay = 500;
+      } else {
+        // Show correct answer
+        var correctIdx = -1;
+        if (q.type === 'choice' || q.type === 'compare' || q.type === 'two-step') {
+          correctIdx = q.correct;
+        } else if (q.type === 'evaluate') {
+          correctIdx = q.isCorrect ? 0 : 1;
+        }
+        var wrongBtn = document.getElementById('rhOpt_' + index);
+        if (wrongBtn) wrongBtn.classList.add('incorrect');
+        if (correctIdx !== -1) {
+          var correctBtn = document.getElementById('rhOpt_' + correctIdx);
+          if (correctBtn) correctBtn.classList.add('correct');
+        }
+        rhStreak = 0;
+        delay = 900;
+      }
+
+      rhQuestionsAnswered++;
+      updateRhStats();
+
+      setTimeout(function() {
+        if (rhTimeLeft > 0) {
+          rhCurrentQuestion = pickRhQuestion();
+          renderRhQuestion();
+        }
+      }, delay);
+    }
+
+    /* ── Update score and streak display ──────────────────────────── */
+    function updateRhStats() {
+      var scoreEl = document.getElementById('rhScore');
+      if (scoreEl) scoreEl.textContent = rhScore;
+
+      var streakEl = document.getElementById('rhStreak');
+      if (streakEl) {
+        if (rhStreak > 0) {
+          streakEl.textContent = '🔥 ' + rhStreak;
+          streakEl.classList.remove('rh-streak-hot');
+          // Force reflow for animation restart
+          void streakEl.offsetWidth;
+          if (rhStreak > 3) streakEl.classList.add('rh-streak-hot');
+        } else {
+          streakEl.textContent = '';
+          streakEl.classList.remove('rh-streak-hot');
+        }
+      }
+    }
+
+    /* ── Countdown animation ───────────────────────────────────────── */
+    function startRhCountdown(callback) {
+      var overlay = document.createElement('div');
+      overlay.className = 'rh-countdown-overlay';
+      overlay.id = 'rhCountdownOverlay';
+      document.body.appendChild(overlay);
+
+      var steps = [
+        { text: '3', cls: '' },
+        { text: '2', cls: '' },
+        { text: '1', cls: '' },
+        { text: 'GO!', cls: 'go' }
+      ];
+      var i = 0;
+
+      function showNext() {
+        if (i >= steps.length) {
+          overlay.remove();
+          callback();
+          return;
+        }
+        var step = steps[i];
+        overlay.innerHTML = '<div class="rh-countdown-number ' + step.cls + '">' + step.text + '</div>';
+        i++;
+        var waitTime = (i < steps.length) ? 800 : 500;
+        setTimeout(showNext, waitTime);
+      }
+
+      showNext();
+    }
+
+    /* ── Start the timed round ─────────────────────────────────────── */
+    function startRhRound() {
+      rhTimeLeft = 60;
+      var fillEl = document.getElementById('rhTimerFill');
+      if (fillEl) {
+        fillEl.style.transition = 'none';
+        fillEl.style.width = '100%';
+        fillEl.classList.remove('rh-danger');
+        // Force reflow
+        void fillEl.offsetWidth;
+        fillEl.style.transition = 'width 1s linear';
+      }
+
+      rhTimer = setInterval(function() {
+        rhTimeLeft--;
+        var pct = Math.max((rhTimeLeft / 60) * 100, 0);
+        var fill = document.getElementById('rhTimerFill');
+        if (fill) {
+          fill.style.width = pct + '%';
+          if (rhTimeLeft <= 10 && !fill.classList.contains('rh-danger')) {
+            fill.classList.add('rh-danger');
+            fill.style.transition = 'none'; // let pulse handle it
+          }
+        }
+        if (rhTimeLeft <= 0) {
+          clearInterval(rhTimer);
+          rhTimer = null;
+          endRushHour();
+        }
+      }, 1000);
+
+      rhCurrentQuestion = pickRhQuestion();
+      renderRhQuestion();
+    }
+
+    /* ── Main entry: startRushHour ─────────────────────────────────── */
+    function startRushHour() {
+      // Clear any existing timer
+      if (rhTimer) { clearInterval(rhTimer); rhTimer = null; }
+
+      // Reset state
+      rhTimeLeft          = 60;
+      rhScore             = 0;
+      rhStreak            = 0;
+      rhBestStreak        = 0;
+      rhQuestionsAnswered = 0;
+      rhCurrentQuestion   = null;
+      rhUsedIndices       = [];
+
+      // Build and shuffle the pool
+      rhPool = shuffleArray(buildRhPool());
+
+      // Update display
+      updateRhStats();
+      var fill = document.getElementById('rhTimerFill');
+      if (fill) {
+        fill.style.transition = 'none';
+        fill.style.width = '100%';
+        fill.classList.remove('rh-danger');
+      }
+      document.getElementById('rhContent').innerHTML = '';
+
+      showScreen('rushHour');
+      startRhCountdown(startRhRound);
+    }
+
+    /* ── End Rush Hour ─────────────────────────────────────────────── */
+    function endRushHour() {
+      // Clear content to prevent stale clicks
+      var content = document.getElementById('rhContent');
+      if (content) content.innerHTML = '';
+
+      var gameState = loadState();
+      var isNewHigh = rhScore > 0 && rhScore > gameState.rushHourHighScore;
+      if (isNewHigh) {
+        gameState.rushHourHighScore = rhScore;
+        saveState(gameState);
+        updateHomeScreen();
+      }
+
+      // Build end overlay
+      var overlay = document.createElement('div');
+      overlay.className = 'rh-end-overlay';
+
+      var newHighHtml = isNewHigh
+        ? '<div class="rh-new-high">⭐ NEW HIGH SCORE! ⭐</div>'
+        : '';
+
+      overlay.innerHTML = '<div class="rh-end-card">'
+        + '<div class="rh-end-title">Time\'s Up! ☕</div>'
+        + '<div class="rh-end-score-num">' + rhScore + '</div>'
+        + '<div class="rh-end-score-label">points</div>'
+        + newHighHtml
+        + '<div class="rh-end-stats">'
+        +   '<div class="rh-end-stat"><span>Best streak</span><span class="rh-end-stat-val">🔥 ' + rhBestStreak + '</span></div>'
+        +   '<div class="rh-end-stat"><span>Questions answered</span><span class="rh-end-stat-val">' + rhQuestionsAnswered + '</span></div>'
+        +   (gameState.rushHourHighScore > 0 ? '<div class="rh-end-stat"><span>All-time best</span><span class="rh-end-stat-val">' + gameState.rushHourHighScore + ' pts</span></div>' : '')
+        + '</div>'
+        + '<div class="rh-end-buttons">'
+        +   '<button class="btn btn-primary" onclick="rhPlayAgain()">Play Again</button>'
+        +   '<button class="btn btn-secondary" onclick="rhGoHome()">Home</button>'
+        + '</div>'
+        + '</div>';
+
+      document.body.appendChild(overlay);
+    }
+
+    function rhPlayAgain() {
+      // Remove end overlay if present
+      var overlay = document.querySelector('.rh-end-overlay');
+      if (overlay) overlay.remove();
+      startRushHour();
+    }
+
+    function rhGoHome() {
+      // Remove end overlay if present
+      var overlay = document.querySelector('.rh-end-overlay');
+      if (overlay) overlay.remove();
+      if (rhTimer) { clearInterval(rhTimer); rhTimer = null; }
+      updateHomeScreen();
+      showScreen('home');
+    }
+
+    function quitRushHour() {
+      if (window.navigator.standalone || confirm('Quit Rush Hour? Your score won\'t be saved.')) {
+        if (rhTimer) { clearInterval(rhTimer); rhTimer = null; }
+        var overlay = document.querySelector('.rh-end-overlay');
+        if (overlay) overlay.remove();
+        var countdown = document.querySelector('.rh-countdown');
+        if (countdown) countdown.remove();
+        updateHomeScreen();
+        showScreen('home');
+      }
+    }
+
+    /* ── startLevel ────────────────────────────────────────────────── */
+    function startLevel(n) {
+      currentLevel = n;
+      currentQuestions = QUESTIONS.filter(function(q) { return q.level === n; });
+      currentQuestionIndex = 0;
+      currentScore = 0;
+      twoStepPhase = 0;
+      firstStepCorrect = false;
+      sortPlacements = {};
+      selectedSortItem = null;
+      evalJudgementCorrect = false;
+
+      const meta = LEVEL_META.find(function(m) { return m.num === n; });
+      document.getElementById('gpLevelName').textContent =
+        'Level ' + n + ' \u2014 ' + (meta ? meta.coffee : '');
+      document.getElementById('gpCounter').textContent =
+        '1/' + currentQuestions.length;
+
+      showScreen('gamePlay');
+      renderGameQuestion();
+    }
+
+    /* ── renderGameQuestion ────────────────────────────────────────── */
+    function renderGameQuestion() {
+      const q = currentQuestions[currentQuestionIndex];
+      const total = currentQuestions.length;
+
+      document.getElementById('gpCounter').textContent =
+        (currentQuestionIndex + 1) + '/' + total;
+
+      // Auto-scroll to top on new question
+      window.scrollTo(0, 0);
+
+      const content = document.getElementById('gpContent');
+
+      // Types handled in later tasks
+      if (q.type !== 'choice' && q.type !== 'two-step' && q.type !== 'sort' && q.type !== 'compare' && q.type !== 'evaluate' && q.type !== 'fill-document') {
+        content.innerHTML =
+          '<div class="gp-question">Coming soon! This question type ('
+          + q.type + ') will be available in a future update.</div>'
+          + '<button class="btn btn-primary gp-next" onclick="nextQuestion()">Next</button>';
+        return;
+      }
+
+      if (q.type === 'fill-document') {
+        renderFillDocument(q);
+        return;
+      }
+
+      if (q.type === 'evaluate') {
+        renderEvalQuestion(q);
+        return;
+      }
+
+      if (q.type === 'sort') {
+        renderSortQuestion(q);
+        return;
+      }
+
+      // 'compare' is rendered exactly like 'choice'
+      let html = '<div class="gp-question">' + escHtml(q.question) + '</div>';
+
+      // "Say it out loud" nudge for Story Mode levels 2-5 only
+      if (currentLevel >= 2 && currentLevel <= 5) {
+        html += '<div class="say-aloud-prompt say-aloud-fresh" id="sayAloudPrompt">💭 Say your answer out loud first!</div>';
+      }
+
+      if (q.type === 'two-step') {
+        html += '<div class="gp-step-label" id="gpStepLabel">Step 1: Pick the source document</div>';
+      }
+
+      html += '<div class="gp-options" id="gpOptions">';
+      const opts = (q.type === 'two-step' && twoStepPhase === 1) ? q.whyOptions : q.options;
+      opts.forEach(function(opt, i) {
+        html += '<button class="gp-option" onclick="selectAnswer(' + i + ')">'
+          + escHtml(opt) + '</button>';
+      });
+      html += '</div>';
+
+      html += '<div class="gp-feedback" id="gpFeedback" style="display:none"></div>';
+      html += '<button class="btn btn-primary gp-next" id="gpNext" style="display:none" onclick="nextQuestion()">Next \u2192</button>';
+
+      content.innerHTML = html;
+
+      // Fade the "say it out loud" prompt to 50% after 2 seconds
+      if (currentLevel >= 2 && currentLevel <= 5) {
+        setTimeout(function() {
+          var prompt = document.getElementById('sayAloudPrompt');
+          if (prompt) {
+            prompt.classList.remove('say-aloud-fresh');
+            prompt.style.transition = 'opacity 0.8s ease';
+            prompt.style.opacity = '0.5';
+          }
+        }, 2000);
+      }
+    }
+
+    /* ── selectAnswer ──────────────────────────────────────────────── */
+    function selectAnswer(index) {
+      const q = currentQuestions[currentQuestionIndex];
+
+      if (q.type === 'choice' || q.type === 'compare') {
+        handleChoiceAnswer(q, index);
+      } else if (q.type === 'two-step') {
+        handleTwoStepAnswer(q, index);
+      }
+    }
+
+    function handleChoiceAnswer(q, index) {
+      const isCorrect = (index === q.correct);
+      disableOptions();
+      highlightOption(q.correct, 'correct');
+      if (!isCorrect) {
+        highlightOption(index, 'incorrect');
+      } else {
+        currentScore++;
+      }
+      showFeedback(isCorrect, q.explanation);
+    }
+
+    function handleTwoStepAnswer(q, index) {
+      if (twoStepPhase === 0) {
+        // Step 1 — identify the document
+        const isCorrect = (index === q.correct);
+        disableOptions();
+        highlightOption(q.correct, 'correct');
+        if (!isCorrect) {
+          highlightOption(index, 'incorrect');
+          firstStepCorrect = false;
+          showFeedback(false, q.explanation);
+        } else {
+          firstStepCorrect = true;
+          // Brief pause to show green, then load Step 2
+          setTimeout(function() {
+            twoStepPhase = 1;
+            renderStep2(q);
+          }, 500);
+        }
+      } else {
+        // Step 2 — why?
+        const isCorrect = (index === q.whyCorrect);
+        disableOptions();
+        highlightOption(q.whyCorrect, 'correct');
+        if (!isCorrect) {
+          highlightOption(index, 'incorrect');
+        }
+        const bothCorrect = firstStepCorrect && isCorrect;
+        if (bothCorrect) currentScore++;
+        showFeedback(bothCorrect, q.explanation);
+      }
+    }
+
+    function renderStep2(q) {
+      const content = document.getElementById('gpContent');
+
+      const stepLabel = document.getElementById('gpStepLabel');
+      if (stepLabel) stepLabel.textContent = 'Step 2: Why?';
+
+      // Replace the options
+      const optsContainer = document.getElementById('gpOptions');
+      let html = '';
+      q.whyOptions.forEach(function(opt, i) {
+        html += '<button class="gp-option" onclick="selectAnswer(' + i + ')">'
+          + escHtml(opt) + '</button>';
+      });
+      optsContainer.innerHTML = html;
+
+      // Make sure feedback is still hidden
+      const fb = document.getElementById('gpFeedback');
+      if (fb) { fb.style.display = 'none'; }
+      const nextBtn = document.getElementById('gpNext');
+      if (nextBtn) { nextBtn.style.display = 'none'; }
+    }
+
+    /* ── Helpers ───────────────────────────────────────────────────── */
+    function disableOptions() {
+      const opts = document.querySelectorAll('.gp-option');
+      opts.forEach(function(btn) { btn.classList.add('disabled'); });
+    }
+
+    function highlightOption(index, cls) {
+      const opts = document.querySelectorAll('.gp-option');
+      if (opts[index]) opts[index].classList.add(cls);
+    }
+
+    function showFeedback(isCorrect, explanation) {
+      const fb = document.getElementById('gpFeedback');
+      fb.style.display = 'block';
+      fb.className = 'gp-feedback ' + (isCorrect ? 'gp-feedback-correct' : 'gp-feedback-incorrect');
+      fb.innerHTML = '<strong>' + (isCorrect ? 'Correct!' : 'Not quite!') + '</strong><br>' + escHtml(explanation);
+      const nextBtn = document.getElementById('gpNext');
+      if (nextBtn) nextBtn.style.display = 'block';
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ── Sort state ────────────────────────────────────────────────── */
+    let sortPlacements = {};    // { itemIndex: bucketIndex }
+    let selectedSortItem = null; // index of currently selected transaction
+
+    /* ── renderSortQuestion ────────────────────────────────────────── */
+    function renderSortQuestion(question) {
+      const content = document.getElementById('gpContent');
+      const numBuckets = question.buckets.length;
+      const gridClass = numBuckets === 3 ? 'sort-buckets buckets-3' : 'sort-buckets';
+
+      let html = '<div class="gp-question">' + escHtml(question.question) + '</div>';
+      html += '<div class="sort-container">';
+
+      // Buckets
+      html += '<div>';
+      html += '<div class="sort-section-label">Drop into the correct document</div>';
+      html += '<div class="' + gridClass + '" id="sortBuckets">';
+      question.buckets.forEach(function(bucketName, j) {
+        html += '<div class="sort-bucket" id="sortBucket_' + j + '" onclick="placeSortItem(' + j + ')">';
+        html += '<div class="sort-bucket-name">' + escHtml(bucketName) + '</div>';
+        html += '<div class="sort-bucket-items" id="sortBucketItems_' + j + '"></div>';
+        html += '</div>';
+      });
+      html += '</div>';
+      html += '</div>';
+
+      // Transaction cards
+      html += '<div>';
+      html += '<div class="sort-section-label">Tap a transaction, then tap a document above</div>';
+      html += '<div class="sort-transactions" id="sortTransactions">';
+      question.items.forEach(function(item, i) {
+        html += '<div class="sort-item" id="sortItem_' + i + '" onclick="selectSortItem(' + i + ')">'
+          + escHtml(item.text) + '</div>';
+      });
+      html += '</div>';
+      html += '</div>';
+
+      // Check button (hidden until all placed)
+      html += '<button class="sort-check-btn" id="sortCheckBtn" onclick="checkSortAnswers()">Check Answers</button>';
+
+      // Feedback + Next (hidden initially)
+      html += '<div class="gp-feedback" id="gpFeedback" style="display:none"></div>';
+      html += '<button class="btn btn-primary gp-next" id="gpNext" style="display:none" onclick="nextQuestion()">Next \u2192</button>';
+
+      html += '</div>'; // end sort-container
+      content.innerHTML = html;
+    }
+
+    /* ── selectSortItem ────────────────────────────────────────────── */
+    function selectSortItem(i) {
+      // If already placed, ignore (removal handled by removeSortItem)
+      const q = currentQuestions[currentQuestionIndex];
+      if (sortPlacements.hasOwnProperty(i)) return;
+
+      if (selectedSortItem === i) {
+        // Deselect
+        selectedSortItem = null;
+        const el = document.getElementById('sortItem_' + i);
+        if (el) el.classList.remove('selected');
+      } else {
+        // Deselect previous
+        if (selectedSortItem !== null) {
+          const prev = document.getElementById('sortItem_' + selectedSortItem);
+          if (prev) prev.classList.remove('selected');
+        }
+        selectedSortItem = i;
+        const el = document.getElementById('sortItem_' + i);
+        if (el) el.classList.add('selected');
+      }
+
+      // Highlight active buckets when an item is selected
+      const buckets = document.querySelectorAll('.sort-bucket');
+      buckets.forEach(function(b) {
+        if (selectedSortItem !== null) {
+          b.classList.add('bucket-active');
+        } else {
+          b.classList.remove('bucket-active');
+        }
+      });
+    }
+
+    /* ── placeSortItem ─────────────────────────────────────────────── */
+    function placeSortItem(bucketIndex) {
+      if (selectedSortItem === null) return;
+
+      const q = currentQuestions[currentQuestionIndex];
+      const itemIndex = selectedSortItem;
+
+      // If item was already placed somewhere else, remove it first
+      if (sortPlacements.hasOwnProperty(itemIndex)) {
+        const oldBucket = sortPlacements[itemIndex];
+        const oldPlaced = document.getElementById('sortPlaced_' + itemIndex);
+        if (oldPlaced) oldPlaced.remove();
+      }
+
+      sortPlacements[itemIndex] = bucketIndex;
+
+      // Hide the transaction card
+      const itemEl = document.getElementById('sortItem_' + itemIndex);
+      if (itemEl) {
+        itemEl.classList.remove('selected');
+        itemEl.classList.add('placed');
+      }
+
+      // Add placed pill to bucket
+      const bucketItems = document.getElementById('sortBucketItems_' + bucketIndex);
+      if (bucketItems) {
+        const pill = document.createElement('div');
+        pill.className = 'sort-placed-item';
+        pill.id = 'sortPlaced_' + itemIndex;
+        pill.textContent = q.items[itemIndex].text;
+        pill.setAttribute('onclick', 'removeSortItem(' + itemIndex + ')');
+        bucketItems.appendChild(pill);
+      }
+
+      // Clear selection
+      selectedSortItem = null;
+      const buckets = document.querySelectorAll('.sort-bucket');
+      buckets.forEach(function(b) { b.classList.remove('bucket-active'); });
+
+      // Show check button if all items placed
+      const totalItems = q.items.length;
+      const placedCount = Object.keys(sortPlacements).length;
+      const checkBtn = document.getElementById('sortCheckBtn');
+      if (checkBtn) {
+        checkBtn.style.display = placedCount === totalItems ? 'block' : 'none';
+      }
+    }
+
+    /* ── removeSortItem ────────────────────────────────────────────── */
+    function removeSortItem(itemIndex) {
+      // Only allow removal before checking answers
+      const checkBtn = document.getElementById('sortCheckBtn');
+      // If check btn is hidden (post-answer), don't allow removal
+      if (checkBtn && checkBtn.disabled) return;
+
+      if (sortPlacements.hasOwnProperty(itemIndex)) {
+        delete sortPlacements[itemIndex];
+      }
+
+      // Remove the placed pill
+      const pill = document.getElementById('sortPlaced_' + itemIndex);
+      if (pill) pill.remove();
+
+      // Re-show the transaction card
+      const itemEl = document.getElementById('sortItem_' + itemIndex);
+      if (itemEl) {
+        itemEl.classList.remove('placed', 'selected');
+      }
+
+      // Hide check button since not all placed anymore
+      const btn = document.getElementById('sortCheckBtn');
+      if (btn) btn.style.display = 'none';
+    }
+
+    /* ── checkSortAnswers ──────────────────────────────────────────── */
+    function checkSortAnswers() {
+      const q = currentQuestions[currentQuestionIndex];
+      let allCorrect = true;
+      const wrongItems = [];
+
+      q.items.forEach(function(item, i) {
+        const placedBucketIndex = sortPlacements[i];
+        const correctBucketName = item.correct;
+        const placedBucketName = q.buckets[placedBucketIndex];
+        const isCorrect = (placedBucketName === correctBucketName);
+
+        const pill = document.getElementById('sortPlaced_' + i);
+        if (pill) {
+          pill.classList.add(isCorrect ? 'correct' : 'incorrect');
+          pill.setAttribute('onclick', ''); // disable removal after check
+        }
+
+        if (!isCorrect) {
+          allCorrect = false;
+          wrongItems.push({ text: item.text, correct: correctBucketName, placed: placedBucketName });
+        }
+      });
+
+      // Disable check button and bucket clicks
+      const checkBtn = document.getElementById('sortCheckBtn');
+      if (checkBtn) {
+        checkBtn.disabled = true;
+        checkBtn.style.opacity = '0.4';
+      }
+      const buckets = document.querySelectorAll('.sort-bucket');
+      buckets.forEach(function(b) { b.setAttribute('onclick', ''); });
+      const items = document.querySelectorAll('.sort-item');
+      items.forEach(function(el) { el.setAttribute('onclick', ''); });
+
+      if (allCorrect) {
+        currentScore++;
+        showFeedback(true, 'Perfect! Every transaction went to the correct source document.');
+      } else {
+        let msg = 'Not quite. ';
+        wrongItems.forEach(function(w) {
+          msg += '"' + w.text + '" belongs in ' + w.correct + '. ';
+        });
+        showFeedback(false, msg.trim());
+      }
+    }
+
+    /* ── Evaluate Question ─────────────────────────────────────────── */
+    function renderEvalQuestion(question) {
+      const content = document.getElementById('gpContent');
+
+      let html = '<div class="eval-card">';
+      html += '<div class="eval-card-title">Filing Report</div>';
+      html += '<div class="eval-scenario"><strong>Transaction:</strong><br>' + escHtml(question.scenario) + '</div>';
+      html += '<div class="eval-proposed">' + escHtml(question.proposedDocument) + '</div>';
+      html += '<div class="eval-prompt">Is this correct?</div>';
+      html += '</div>'; // end eval-card
+
+      html += '<div class="eval-buttons" id="evalButtons">';
+      html += '<button class="eval-btn eval-btn-correct" id="evalBtnCorrect" onclick="judgeEval(true)">Correct &#10003;</button>';
+      html += '<button class="eval-btn eval-btn-incorrect" id="evalBtnIncorrect" onclick="judgeEval(false)">Incorrect &#10007;</button>';
+      html += '</div>';
+
+      html += '<div id="evalStep2" style="display:none">';
+      html += '<div class="eval-why-label">Why?</div>';
+      html += '<div class="gp-options" id="gpOptions"></div>';
+      html += '</div>';
+
+      html += '<div class="gp-feedback" id="gpFeedback" style="display:none"></div>';
+      html += '<button class="btn btn-primary gp-next" id="gpNext" style="display:none" onclick="nextQuestion()">Next \u2192</button>';
+
+      content.innerHTML = html;
+    }
+
+    function judgeEval(playerSaysCorrect) {
+      const q = currentQuestions[currentQuestionIndex];
+      evalJudgementCorrect = (playerSaysCorrect === q.isCorrect);
+
+      // Highlight chosen button
+      const btnCorrect = document.getElementById('evalBtnCorrect');
+      const btnIncorrect = document.getElementById('evalBtnIncorrect');
+      if (playerSaysCorrect) {
+        btnCorrect.classList.add('chosen');
+      } else {
+        btnIncorrect.classList.add('chosen');
+      }
+
+      // Disable both eval buttons
+      btnCorrect.disabled = true;
+      btnIncorrect.disabled = true;
+
+      // Show Step 2 — explanation options
+      const step2 = document.getElementById('evalStep2');
+      step2.style.display = 'block';
+
+      const optsContainer = document.getElementById('gpOptions');
+      let html = '';
+      q.options.forEach(function(opt, i) {
+        html += '<button class="gp-option" onclick="selectEvalExplanation(' + i + ')">'
+          + escHtml(opt) + '</button>';
+      });
+      optsContainer.innerHTML = html;
+    }
+
+    function selectEvalExplanation(index) {
+      const q = currentQuestions[currentQuestionIndex];
+      const explanationCorrect = (index === q.correctOption);
+      const bothCorrect = evalJudgementCorrect && explanationCorrect;
+
+      if (bothCorrect) currentScore++;
+
+      // Highlight options
+      const opts = document.querySelectorAll('#gpOptions .gp-option');
+      opts.forEach(function(btn) { btn.classList.add('disabled'); });
+      if (opts[q.correctOption]) opts[q.correctOption].classList.add('correct');
+      if (!explanationCorrect && opts[index]) opts[index].classList.add('incorrect');
+
+      showFeedback(bothCorrect, q.explanation);
+    }
+
+    /* ── nextQuestion ──────────────────────────────────────────────── */
+    function nextQuestion() {
+      currentQuestionIndex++;
+      twoStepPhase = 0;
+      firstStepCorrect = false;
+      evalJudgementCorrect = false;
+      sortPlacements = {};
+      selectedSortItem = null;
+
+      if (currentQuestionIndex < currentQuestions.length) {
+        renderGameQuestion();
+      } else {
+        finishLevel();
+      }
+    }
+
+    /* ── finishLevel ───────────────────────────────────────────────── */
+    function finishLevel() {
+      const passed = currentScore >= 4;
+      let gameState = loadState();
+      let newLevelUnlocked = false;
+
+      if (passed) {
+        gameState.levelScores[currentLevel] = currentScore;
+        if (currentLevel < TOTAL_LEVELS && gameState.levelsUnlocked <= currentLevel) {
+          gameState.levelsUnlocked = currentLevel + 1;
+          newLevelUnlocked = true;
+        }
+        saveState(gameState);
+        updateHomeScreen();
+      }
+
+      const meta = LEVEL_META.find(function(m) { return m.num === currentLevel; });
+      const nextMeta = LEVEL_META.find(function(m) { return m.num === currentLevel + 1; });
+
+      let unlockMsg = '';
+      if (passed && nextMeta) {
+        unlockMsg = 'You unlocked Level ' + nextMeta.num + ': ' + nextMeta.coffee + '!';
+      } else if (passed && !nextMeta) {
+        unlockMsg = 'You completed all levels! You\'re a Barista Champion! &#9749;';
+      }
+
+      const icon = passed ? '&#9749;' : '&#128517;';
+      const heading = passed ? 'Level Complete!' : 'Almost there!';
+
+      // Coffee bean row: one bean per correct answer
+      const beanRow = '&#9749;'.repeat(currentScore) || '&nbsp;';
+
+      // Encouragement message
+      let encourageMsg = '';
+      if (passed) {
+        const encourageMessages = [
+          'You\'re brewing something great! ☕',
+          'Excellent work \u2014 your accounting is on point!',
+          'Top marks! The coffee shop is in good hands.',
+          'Brilliant! You really know your source documents.'
+        ];
+        encourageMsg = encourageMessages[currentScore - 4] || encourageMessages[0];
+      } else {
+        encourageMsg = 'Almost there! Review the explanations and try again.';
+      }
+
+      // Total beans earned across all levels
+      const totalBeans = Object.values(gameState.levelScores).reduce(function(sum, s) { return sum + (s || 0); }, 0);
+      const totalBeansHtml = totalBeans > 0
+        ? '<div class="results-total-beans">Total beans earned across all levels: ' + totalBeans + '</div>'
+        : '';
+
+      // Level name badge
+      const levelNameHtml = meta
+        ? '<div class="results-level-name">Level ' + meta.num + ' \u2014 ' + meta.coffee + ' &bull; ' + meta.bloom + '</div>'
+        : '';
+
+      // New level unlocked banner
+      const unlockedBanner = newLevelUnlocked
+        ? '<div class="level-unlocked-banner">&#127381; Level Unlocked!</div>'
+        : '';
+
+      let html = '<div class="results-icon">' + icon + '</div>';
+      html += unlockedBanner;
+      html += '<div class="results-heading">' + heading + '</div>';
+      html += levelNameHtml;
+      html += '<div class="results-beans">' + beanRow + '</div>';
+      html += '<div class="results-score ' + (passed ? 'pass' : 'fail') + '">'
+        + currentScore + '/' + currentQuestions.length + '</div>';
+      html += '<div class="results-score-label">questions correct</div>';
+      html += '<div class="results-encourage">' + encourageMsg + '</div>';
+      html += totalBeansHtml;
+      html += '<div class="results-unlock-msg">' + unlockMsg + '</div>';
+      html += '<div class="results-buttons">';
+      if (passed) {
+        html += '<button class="btn btn-secondary" onclick="goToLevelSelect()">Level Select</button>';
+      }
+      html += '<button class="btn btn-primary" onclick="startLevel(' + currentLevel + ')">Try Again</button>';
+      html += '</div>';
+
+      document.getElementById('resultsCard').innerHTML = html;
+      showScreen('results');
+
+      // Trigger celebration if passed
+      if (passed) {
+        showCelebration();
+      }
+    }
+
+    /* ── exitLevel ─────────────────────────────────────────────────── */
+    function exitLevel() {
+      if (window.navigator.standalone) {
+        renderLevelSelect();
+        showScreen('levelSelect');
+      } else if (confirm('Leave this level? Your progress won\u2019t be saved.')) {
+        renderLevelSelect();
+        showScreen('levelSelect');
+      }
+    }
+
+    /* ── goToLevelSelect ───────────────────────────────────────────── */
+    function goToLevelSelect() {
+      renderLevelSelect();
+      showScreen('levelSelect');
+    }
+
+    /* ── Fill-Document (Level 6) ──────────────────────────────────── */
+
+    /* Current fill-document question held in closure-friendly var */
+    var fillDocQuestion = null;
+
+    function renderFillDocument(question) {
+      fillDocQuestion = question;
+      const content = document.getElementById('gpContent');
+
+      // Scenario card
+      let html = '<div class="gp-question">'
+        + '<div class="gp-step-label">Read the scenario, then fill in the document:</div>'
+        + escHtml(question.scenario)
+        + '</div>';
+
+      // Document template
+      if (question.documentType === 'receipt') {
+        html += buildReceiptHTML(question);
+      } else if (question.documentType === 'invoice') {
+        html += buildInvoiceHTML(question);
+      } else if (question.documentType === 'petty_cash') {
+        html += buildPettyCashHTML(question);
+      }
+
+      html += '<button class="doc-submit-btn" id="docSubmitBtn" onclick="validateDocument()">Check My Answers</button>';
+      html += '<div class="doc-field-count" id="docFieldCount"></div>';
+      html += '<div class="gp-feedback" id="gpFeedback" style="display:none"></div>';
+      html += '<button class="btn btn-primary gp-next" id="gpNext" style="display:none" onclick="nextQuestion()">Next \u2192</button>';
+
+      content.innerHTML = html;
+    }
+
+    function buildReceiptHTML(question) {
+      return '<div class="doc-template">'
+        + '<div class="doc-title">' + escHtml(question.businessName) + '</div>'
+        + '<div class="doc-subtitle">Receipt</div>'
+        + '<hr class="doc-divider">'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">No:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-short" id="field_receipt_no" inputmode="text" autocomplete="off"></div>'
+        +   '<span class="doc-label">Date:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-medium" id="field_date" placeholder="dd/mm/yyyy" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Received from:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_received_from" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">The sum of:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_amount_words" placeholder="in words" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">R</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-short" id="field_amount_figures" inputmode="numeric" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">For:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_for_what" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    function buildInvoiceHTML(question) {
+      var itemRows = '';
+      question.fields.items.forEach(function(item, i) {
+        itemRows += '<tr>'
+          + '<td><input class="doc-input" id="field_item_' + i + '_qty" inputmode="numeric" autocomplete="off"></td>'
+          + '<td><input class="doc-input" id="field_item_' + i + '_description" inputmode="text" autocomplete="off"></td>'
+          + '<td><input class="doc-input" id="field_item_' + i + '_unit_price" inputmode="numeric" autocomplete="off"></td>'
+          + '<td><input class="doc-input" id="field_item_' + i + '_amount" inputmode="numeric" autocomplete="off"></td>'
+          + '</tr>';
+      });
+
+      return '<div class="doc-template">'
+        + '<div class="doc-title">' + escHtml(question.businessName || "Jess's Coffee Shop") + '</div>'
+        + '<div class="doc-subtitle">Invoice</div>'
+        + '<hr class="doc-divider">'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">No:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-short" id="field_invoice_no" inputmode="text" autocomplete="off"></div>'
+        +   '<span class="doc-label">Date:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-medium" id="field_date" placeholder="dd/mm/yyyy" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">To:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_to" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<hr class="doc-divider">'
+        + '<table class="doc-table">'
+        +   '<thead><tr>'
+        +     '<th>Qty</th>'
+        +     '<th>Description</th>'
+        +     '<th>Unit Price</th>'
+        +     '<th>Amount</th>'
+        +   '</tr></thead>'
+        +   '<tbody>' + itemRows + '</tbody>'
+        + '</table>'
+        + '<div class="doc-total-row">'
+        +   '<span class="doc-label">Total: R</span>'
+        +   '<div class="doc-field-wrap" style="max-width:120px"><input class="doc-input" id="field_total" inputmode="numeric" autocomplete="off"></div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    function buildPettyCashHTML(question) {
+      return '<div class="doc-template">'
+        + '<div class="doc-title">Petty Cash Voucher</div>'
+        + '<hr class="doc-divider">'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">No:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-short" id="field_voucher_no" inputmode="text" autocomplete="off"></div>'
+        +   '<span class="doc-label">R</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-short" id="field_amount_figures" inputmode="numeric" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Amount in words:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_amount_words" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Reason:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_reason" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<hr class="doc-divider">'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Received by:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_received_by" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Authorised by:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input" id="field_authorised_by" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '<div class="doc-row">'
+        +   '<span class="doc-label">Date:</span>'
+        +   '<div class="doc-field-wrap"><input class="doc-input doc-input-medium" id="field_date" placeholder="dd/mm/yyyy" inputmode="text" autocomplete="off"></div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    /* ── normalise helpers ────────────────────────────────────────────── */
+    function normaliseAmount(val) {
+      // Strip R, spaces, commas — return numeric string for comparison
+      return String(val).replace(/R/gi, '').replace(/[\s,]/g, '').trim();
+    }
+
+    function normaliseDate(val) {
+      // Strip spaces, lowercase. Accept dd/mm/yyyy or dd-mm-yyyy or similar
+      return String(val).replace(/\s/g, '').toLowerCase();
+    }
+
+    function normaliseText(val) {
+      return String(val).trim().toLowerCase();
+    }
+
+    function datesMatch(actual, expected) {
+      // Parse both into day/month/year parts, accept / or - separators
+      function parts(s) {
+        var clean = String(s).trim().replace(/[-]/g, '/');
+        return clean.split('/');
+      }
+      var a = parts(actual);
+      var e = parts(expected);
+      if (a.length !== 3 || e.length !== 3) {
+        // Fall back to loose string compare
+        return normaliseDate(actual) === normaliseDate(expected);
+      }
+      // Pad each part and compare
+      function pad(s) { return String(parseInt(s, 10) || s).replace(/^(\d)$/, '0$1'); }
+      return pad(a[0]) === pad(e[0]) && pad(a[1]) === pad(e[1]) && a[2] === e[2];
+    }
+
+    function amountsMatch(actual, expected) {
+      var a = normaliseAmount(actual);
+      var e = normaliseAmount(expected);
+      // Try numeric comparison first
+      var an = parseFloat(a);
+      var en = parseFloat(e);
+      if (!isNaN(an) && !isNaN(en)) return an === en;
+      return a === e;
+    }
+
+    /* ── collectFields ────────────────────────────────────────────────── */
+    function collectFields(question) {
+      // Returns array of { id, fieldKey, inputEl, expected, type }
+      var fields = [];
+
+      function add(id, fieldKey, type) {
+        var el = document.getElementById(id);
+        if (el) {
+          fields.push({ id: id, fieldKey: fieldKey, inputEl: el, expected: question.fields[fieldKey], type: type });
+        }
+      }
+
+      if (question.documentType === 'receipt') {
+        add('field_receipt_no',    'receipt_no',     'text');
+        add('field_date',          'date',            'date');
+        add('field_received_from', 'received_from',   'text');
+        add('field_amount_words',  'amount_words',    'text');
+        add('field_amount_figures','amount_figures',  'amount');
+        add('field_for_what',      'for_what',        'text');
+      } else if (question.documentType === 'invoice') {
+        add('field_invoice_no',    'invoice_no',      'text');
+        add('field_date',          'date',            'date');
+        add('field_to',            'to',              'text');
+        question.fields.items.forEach(function(item, i) {
+          var el_qty  = document.getElementById('field_item_' + i + '_qty');
+          var el_desc = document.getElementById('field_item_' + i + '_description');
+          var el_up   = document.getElementById('field_item_' + i + '_unit_price');
+          var el_amt  = document.getElementById('field_item_' + i + '_amount');
+          if (el_qty)  fields.push({ id: 'field_item_' + i + '_qty',         fieldKey: 'items[' + i + '].qty',         inputEl: el_qty,  expected: item.qty,         type: 'amount' });
+          if (el_desc) fields.push({ id: 'field_item_' + i + '_description', fieldKey: 'items[' + i + '].description', inputEl: el_desc, expected: item.description, type: 'text' });
+          if (el_up)   fields.push({ id: 'field_item_' + i + '_unit_price',  fieldKey: 'items[' + i + '].unit_price',  inputEl: el_up,   expected: item.unit_price,  type: 'amount' });
+          if (el_amt)  fields.push({ id: 'field_item_' + i + '_amount',      fieldKey: 'items[' + i + '].amount',      inputEl: el_amt,  expected: item.amount,      type: 'amount' });
+        });
+        add('field_total',         'total',           'amount');
+      } else if (question.documentType === 'petty_cash') {
+        add('field_voucher_no',    'voucher_no',      'text');
+        add('field_amount_figures','amount_figures',  'amount');
+        add('field_amount_words',  'amount_words',    'text');
+        add('field_reason',        'reason',          'text');
+        add('field_received_by',   'received_by',     'text');
+        add('field_authorised_by', 'authorised_by',   'text');
+        add('field_date',          'date',            'date');
+      }
+
+      return fields;
+    }
+
+    /* ── validateDocument ────────────────────────────────────────────── */
+    function validateDocument() {
+      var question = fillDocQuestion;
+      var fields = collectFields(question);
+      var correct = 0;
+      var total = fields.length;
+
+      fields.forEach(function(f) {
+        var actual = f.inputEl.value;
+        var expected = String(f.expected);
+        var isCorrect = false;
+
+        if (f.type === 'date') {
+          isCorrect = datesMatch(actual, expected);
+        } else if (f.type === 'amount') {
+          isCorrect = amountsMatch(actual, expected);
+        } else {
+          isCorrect = (normaliseText(actual) === normaliseText(expected));
+        }
+
+        // Remove old markers
+        f.inputEl.classList.remove('correct', 'incorrect');
+
+        // Remove old error message if present
+        var existingErr = f.inputEl.parentNode.querySelector('.doc-field-error');
+        if (existingErr) existingErr.remove();
+
+        if (isCorrect) {
+          correct++;
+          f.inputEl.classList.add('correct');
+        } else {
+          f.inputEl.classList.add('incorrect');
+          var err = document.createElement('span');
+          err.className = 'doc-field-error';
+          err.textContent = 'Expected: ' + expected;
+          f.inputEl.parentNode.appendChild(err);
+        }
+
+        // Disable input
+        f.inputEl.disabled = true;
+      });
+
+      // Disable submit button
+      var submitBtn = document.getElementById('docSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      // Field count line
+      var countEl = document.getElementById('docFieldCount');
+      if (countEl) {
+        countEl.textContent = 'You got ' + correct + ' / ' + total + ' fields correct.';
+      }
+
+      // Score: 80%+ fields correct = 1 point (partial credit, like the real test)
+      var pct = total > 0 ? (correct / total) : 0;
+      var passed = pct >= 0.8;
+      if (passed) currentScore++;
+
+      // Feedback
+      var fb = document.getElementById('gpFeedback');
+      if (fb) {
+        fb.style.display = 'block';
+        fb.className = 'gp-feedback ' + (passed ? 'gp-feedback-correct' : 'gp-feedback-incorrect');
+        if (correct === total) {
+          fb.innerHTML = '<strong>Perfect!</strong> Every field is correct. Well done!';
+        } else if (passed) {
+          fb.innerHTML = '<strong>Good job!</strong> ' + correct + '/' + total + ' fields correct — that counts as a pass!';
+        } else {
+          fb.innerHTML = '<strong>Not quite!</strong> You got ' + correct + '/' + total + ' fields. You need at least 80% to pass. Check the red fields above.';
+        }
+      }
+
+      // Show Next button
+      var nextBtn = document.getElementById('gpNext');
+      if (nextBtn) nextBtn.style.display = 'block';
+    }
+
+    /* ── Reset Progress ───────────────────────────────────────────── */
+    function resetProgress() {
+      if (confirm('Reset all progress? This can\'t be undone.')) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+        updateHomeScreen();
+        showScreen('home');
+      }
+    }
+
+    /* ── Level-up celebration ─────────────────────────────────────── */
+    function showCelebration() {
+      var overlay = document.createElement('div');
+      overlay.className = 'celebration-overlay';
+
+      // Concentric rings
+      for (var r = 0; r < 3; r++) {
+        var ring = document.createElement('div');
+        ring.className = 'celebration-ring';
+        overlay.appendChild(ring);
+      }
+
+      // Coffee bean emoji burst (8 directions)
+      var angles = [0, 45, 90, 135, 180, 225, 270, 315];
+      angles.forEach(function(angle) {
+        var bean = document.createElement('div');
+        bean.className = 'celebration-bean';
+        bean.textContent = '☕';
+        var rad = angle * Math.PI / 180;
+        var dist = 130;
+        var tx = 'translate(' + Math.round(Math.cos(rad) * dist) + 'px, ' + Math.round(Math.sin(rad) * dist) + 'px)';
+        bean.style.setProperty('--tx', tx);
+        bean.style.animationDelay = (Math.random() * 0.15) + 's';
+        overlay.appendChild(bean);
+      });
+
+      document.body.appendChild(overlay);
+      setTimeout(function() { overlay.remove(); }, 2500);
+    }
+
+    /* ── Init ──────────────────────────────────────────────────────── */
+    updateHomeScreen();
+  </script>
+
+</body>
+</html>
